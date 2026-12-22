@@ -1,0 +1,11 @@
+{
+  "name": "eso-pickle-app-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/screen.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

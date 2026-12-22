@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>에소</title>
+<style>
+:root{--bg:#ffffff;--ink:#17171a;--sub:#5f5f69;--line:#e3e3e8;--fill:#f5f5f7;--accent:#c8372b;--accent-soft:#fdf0ee;
+ --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+ --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+main{flex:1;overflow-y:auto;padding:calc(var(--sat) + 14px) 20px 28px;position:relative}
+section{max-width:560px;margin:0 auto}
+h2{font-size:24px;line-height:1.3;margin:10px 0 12px}
+h2.first{margin-top:34px}
+h3{font-size:17px;margin:26px 0 12px}
+h3.name{font-size:23px;margin:18px 0 12px;overflow-wrap:anywhere}
+p{color:var(--sub);margin:0 0 16px;font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
+.sub{font-size:14px;color:var(--sub);margin:0 0 12px}
+.step{font-size:14px;color:var(--sub);margin:0 0 12px;font-weight:600}
+.small{font-size:14px;margin-top:18px}
+.wbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:13px;border:1px solid var(--line);background:var(--bg);font-weight:650;font-size:16px;margin-top:10px;text-decoration:none;text-align:center;padding:0 12px}
+.wbtn.red{background:var(--accent);color:#fff;border-color:transparent}
+.wbtn:disabled{background:#d9d9de;color:#5f5f69;cursor:not-allowed}
+.note{background:var(--fill);border-radius:13px;padding:14px 15px;font-size:14.5px;line-height:1.5;margin:16px 0;color:var(--ink);white-space:pre-wrap}
+.note.bad{background:var(--accent-soft);color:#8f2118}
+ol,ul{margin:0;padding-left:20px}li{margin:6px 0;overflow-wrap:anywhere}
+.back{height:40px;border-radius:20px;border:1px solid var(--line);background:#fff;padding:0 14px;font-weight:600;font-size:14px;margin-bottom:14px}
+.today{display:block;width:100%;border:0;background:none;padding:0;text-align:left}
+.today img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 20%;border-radius:16px;display:block;background:var(--fill)}
+.today b{display:block;font-size:19px;margin:12px 0 2px}
+.today span,.pc span{color:var(--sub);font-size:14px;display:block}
+.today em,.pc em{font-style:normal;font-size:14px;display:block;margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px}
+.pc{border:0;background:none;padding:0;text-align:left;position:relative;align-self:start;min-width:0}
+.pc img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:13px;display:block;background:var(--fill)}
+.pc b{display:block;margin-top:8px;font-size:15.5px;overflow-wrap:anywhere}
+.pc u{position:absolute;left:8px;top:8px;background:#111;color:#fff;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;padding:2px 8px}
+.mph{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.mph button{flex:0 0 78%;border:0;padding:0;background:none;scroll-snap-align:center}
+.mph button:only-child{flex-basis:100%}
+.mph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;display:block;background:var(--fill)}
+.mph.mine button{flex-basis:calc((100% - 16px)/3)}.mph.mine img{border-radius:12px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0;font-size:15.5px}
+.facts dt{color:var(--sub)}.facts dd{margin:0;overflow-wrap:anywhere}
+.qa dt{color:var(--sub);font-size:14px;margin-top:14px}.qa dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mcard{display:flex;gap:14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 0;text-align:left}
+.mcard img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--fill);flex:none}
+.mcard b{overflow-wrap:anywhere}
+.mcard small{display:block;color:var(--sub);font-size:14px;margin-top:2px}
+.mcard .go{margin-left:auto;color:var(--sub)}
+.pno{font-size:27px;font-weight:750;margin:4px 0 6px}
+.ver{font-size:13px;margin:18px 0 0;text-align:center}
+.mbar{flex:none;padding:10px 20px calc(var(--sab) + 10px);border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
+.mbar .wbtn{margin:0;flex:1 1 40%}
+.mbar p{margin:6px 0;width:100%;text-align:center;color:var(--sub);font-weight:600;font-size:15px}
+.mtab{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:4px 10px var(--sab)}
+.mtab button{border:0;background:none;min-height:50px;font-size:14px;font-weight:600;color:var(--sub)}
+.mtab button[aria-current]{color:var(--accent)}
+.mtab i{font-style:normal;background:var(--accent);color:#fff;border-radius:9px;font-size:12px;padding:1px 6px;margin-left:4px}
+.msheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;display:flex;align-items:flex-end}
+.msheet>div{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:24px 22px calc(var(--sab) + 14px)}
+.msheet>div:focus{outline:none}
+.msheet h3{margin:0 0 10px;font-size:20px;overflow-wrap:anywhere}
+.msheet ul{margin:0 0 8px}
+.lb{position:fixed;inset:0;z-index:80;border:0;padding:0;background:rgba(0,0,0,.92);display:grid;place-items:center}
+.lb img{max-width:100%;max-height:100%;display:block}
+</style>
+</head>
+<body>
+<main id="main">
+
+<section id="s-load"><p style="margin-top:34px" role="status">불러오는 중이에요.</p></section>
+
+<section id="s-trust" hidden>
+ <h2 class="first">처음 한 번만 신뢰해 주세요</h2>
+ <p>에소에서 추천과 알림함을 가져오려면 이 미니앱을 신뢰해야 해요.</p>
+ <div class="note"><ol><li>오른쪽 위 <b>⋯</b> 단추를 누르세요.</li><li>메뉴에서 <b>이 미니 앱 신뢰</b>를 누르세요.</li></ol></div>
+ <p>신뢰하면 화면이 저절로 넘어가요. 미니앱이 새 버전으로 바뀌면 한 번 더 눌러야 해요.</p>
+ <button class="wbtn" id="trust-btn" type="button">신뢰했어요</button>
+ <p id="cp" role="status" style="margin-top:10px;min-height:24px"></p>
+</section>
+
+<section id="s-connect" hidden>
+ <h2 class="first">에소 계정을 연결해 주세요</h2>
+ <p>아래 단추를 누르면 피클이 채팅에서 연결해 드려요. 아직 가입하지 않았으면 가입부터 도와드려요.</p>
+ <a class="wbtn red" href="prompt:에소에 가입하고 이 미니앱에 연결해 줘">피클에게 연결 부탁하기</a>
+ <p style="margin-top:16px;font-size:14.5px">연결한 뒤에는 이 화면에서 추천, 알림함, 내 프로필을 볼 수 있어요.</p>
+</section>
+
+<section id="s-join" hidden>
+ <h2 class="first">가입을 먼저 마쳐 주세요</h2>
+ <a class="wbtn red" href="prompt:에소 가입 이어서 해 줘">피클에게 이어서 부탁하기</a>
+</section>
+
+<section id="s-shared" hidden>
+ <h2 class="first">이 미니앱은 함께 쓸 수 없어요</h2>
+ <p>추천받은 사람의 사진과 연락처가 들어 있어 주인만 볼 수 있어요. 에소를 쓰고 싶으시면 내 피클에서 시작해 주세요.</p>
+ <a class="wbtn red" href="prompt:에소 들어가서 이거 시작해줘 aeso-eta.vercel.app/start">내 피클에서 시작하기</a>
+</section>
+
+<section id="s-down" hidden>
+ <h2 class="first">에소에 연결하지 못했어요</h2>
+ <p id="down-msg"></p>
+ <button class="wbtn" id="retry-btn" type="button">다시 해 보기</button>
+</section>
+
+<section id="s-paused" hidden>
+ <h2 class="first">확인할 것이 있어 잠시 멈췄어요. 끝나면 이메일로 알려 드릴게요.</h2>
+</section>
+
+<section id="s-home" hidden>
+ <div id="home-msg"></div>
+ <div id="home-daily"></div>
+ <h3>최근에 받은 10명</h3>
+ <p class="sub" id="home-picked" hidden></p>
+ <div class="pgrid" id="home-grid"></div>
+ <div id="home-empty" hidden>
+  <p>아직 찾아본 사람이 없어요</p>
+  <a class="wbtn" href="prompt:에소에서 조건 바꿔서 찾아줘">피클에게 찾아 달라고 하기</a>
+ </div>
+ <div id="home-change" style="margin-top:26px" hidden>
+  <a class="wbtn" href="prompt:에소에서 조건 바꿔서 찾아줘">조건 바꿔서 찾기</a>
+ </div>
+</section>
+
+<section id="s-person" hidden>
+ <button class="back" type="button" data-back="home">뒤로</button>
+ <div id="person-body"></div>
+</section>
+
+<section id="s-inbox" hidden>
+ <h2>알림함</h2>
+ <div id="inbox-body"></div>
+ <p class="small">새 호감이 오면 피클이 채팅으로도 알려 드려요.</p>
+</section>
+
+<section id="s-recv" hidden>
+ <button class="back" type="button" data-back="inbox">뒤로</button>
+ <p class="step">나에게 호감을 보냈어요</p>
+ <div id="recv-body"></div>
+</section>
+
+<section id="s-match" hidden>
+ <button class="back" type="button" data-back="inbox">뒤로</button>
+ <div id="match-body"></div>
+ <a class="wbtn" href="prompt:에소에서 연결된 분에게 보낼 첫 인사 써줘">첫 인사 써 달라고 하기</a>
+ <p class="small" style="margin-top:16px">불편한 일이 생기면 내 프로필에서 신고할 수 있어요.</p>
+</section>
+
+<section id="s-me" hidden>
+ <h2>내 프로필</h2>
+ <p class="sub">다른 회원에게 이렇게 보여요.</p>
+ <div id="me-body"></div>
+ <p class="sub">고치는 일은 피클이 채팅에서 도와드려요.</p>
+ <a class="wbtn" href="prompt:에소 내 프로필 고칠래">프로필 고치기</a>
+ <a class="wbtn" href="prompt:에소 사진 바꿀래">사진 바꾸기</a>
+ <a class="wbtn" href="prompt:에소 신고, 차단, 탈퇴할래">신고, 차단, 탈퇴</a>
+ <p class="ver">버전 1.0.0</p>
+</section>
+
+</main>
+
+<div class="mbar" id="bar" hidden></div>
+
+<nav class="mtab" id="tabs" aria-label="에소 화면" hidden>
+ <button type="button" data-tab="home">추천</button>
+ <button type="button" data-tab="inbox">알림함<i id="badge" hidden></i></button>
+ <button type="button" data-tab="me">내 프로필</button>
+</nav>
+
+<div class="msheet" id="sheet" hidden>
+ <div role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1" id="sheet-box">
+  <h3 id="sheet-title"></h3>
+  <div id="sheet-text"></div>
+  <button class="wbtn red" id="sheet-ok" type="button"></button>
+  <button class="wbtn" id="sheet-cancel" type="button">취소</button>
+ </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+var RETRY_MS = 2500;
+var SCREENS = ['load', 'trust', 'connect', 'join', 'shared', 'down', 'paused', 'home', 'person', 'inbox', 'recv', 'match', 'me'];
+var TABBED = {home: 1, inbox: 1, me: 1};
+var IMG_TYPE = /^image\/(jpeg|png|webp)$/;
+var COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+
+var cur = 'load';          // 지금 보이는 화면
+var tab = 'home';          // 연결된 뒤에 돌아갈 탭
+var timer = null;          // 신뢰, 연결을 기다리며 다시 묻는 타이머
+var answered = false;      // 백엔드가 한 번이라도 답했다(이미 신뢰한 앱이다)
+var seq = 0;               // 화면을 옮길 때마다 올린다. 늦게 온 답이 다른 화면을 덮지 않게 한다
+var inboxData = null;      // 알림함 답. 메모리에만 둔다
+var photoCache = {};       // key -> data: 주소. 메모리에만 둔다
+var photoChain = Promise.resolve();
+var goneRetried = false;   // 닫힌 사진 주소 때문에 목록을 다시 받는 일은 화면마다 한 번만
+var sheetOk = null;
+var sheetFrom = null;
+
+function $(id) { return document.getElementById(id); }
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);   // 상대가 쓴 글은 글자로만 넣는다
+  return e;
+}
+
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+// ---------------------------------------------------------------- 백엔드 부르기
+
+function api(method, path, body, ms) {
+  var opt = {method: method, headers: {'Accept': 'application/json'}, cache: 'no-store'};
+  if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var t = null;
+  if (ctl) { opt.signal = ctl.signal; t = setTimeout(function () { ctl.abort(); }, ms || 12000); }
+  return fetch(path, opt).then(function (r) {
+    return r.json().then(function (j) { return j; }, function () { return null; }).then(function (j) {
+      if (t) clearTimeout(t);
+      return {status: r.status, ok: r.ok && j !== null && typeof j === 'object', j: j};
+    });
+  }, function () {
+    if (t) clearTimeout(t);
+    return {status: 0, ok: false, j: null};
+  });
+}
+
+function errOf(res) {
+  var e = res && res.j && res.j.error;
+  return e && typeof e === 'object' ? {code: String(e.code || ''), message: String(e.message || ''), like_id: e.like_id} : {code: '', message: ''};
+}
+
+// 데이터 요청이 실패했을 때. 처리했으면 true
+function failed(res) {
+  if (res.ok) return false;
+  var e = errOf(res);
+  if (e.code === 'unauthorized' || res.status === 0 || (res.status === 403 && (e.code === 'shared' || e.code === 'screen_only')) || !e.code) {
+    check(false);            // 연결이 끊겼거나 신뢰가 풀렸는지 다시 본다
+    return true;
+  }
+  if (e.code === 'eso_unreachable') { down(''); return true; }
+  return false;
+}
+
+// ---------------------------------------------------------------- 화면 바꾸기
+
+function show(name) {
+  cur = name;
+  seq += 1;
+  goneRetried = false;
+  for (var i = 0; i < SCREENS.length; i++) $('s-' + SCREENS[i]).hidden = SCREENS[i] !== name;
+  $('tabs').hidden = !TABBED[name];
+  var bs = $('tabs').querySelectorAll('button');
+  for (var k = 0; k < bs.length; k++) {
+    if (bs[k].getAttribute('data-tab') === name) bs[k].setAttribute('aria-current', 'page');
+    else bs[k].removeAttribute('aria-current');
+  }
+  setBar(null);
+  closeSheet();
+  $('main').scrollTop = 0;
+  return seq;
+}
+
+function setBar(nodes) {
+  var bar = $('bar');
+  clear(bar);
+  if (!nodes || !nodes.length) { bar.hidden = true; return; }
+  for (var i = 0; i < nodes.length; i++) bar.appendChild(nodes[i]);
+  bar.hidden = false;
+}
+
+function setBadge(n) {
+  var b = $('badge');
+  if (n > 0) { b.textContent = String(n); b.hidden = false; } else { b.textContent = ''; b.hidden = true; }
+}
+
+function down(message) {
+  show('down');
+  $('down-msg').textContent = message || '';
+}
+
+function again(ms) {
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(function () { timer = null; check(false); }, ms);
+}
+
+// api/state 를 보고 어느 화면을 보일지 정한다
+function check(manual) {
+  if (timer) { clearTimeout(timer); timer = null; }
+  return api('GET', 'api/state', null, RETRY_MS).then(function (res) {
+    var j = res.j;
+    if (res.status === 403 && j && j.owner === false) { answered = true; show('shared'); return; }
+    if (res.status === 403 && errOf(res).code === 'screen_only') { answered = true; down(''); return; }
+    if (res.ok && typeof j.connected === 'boolean') answered = true;
+    if (!res.ok || typeof j.connected !== 'boolean') {
+      // 백엔드가 답한 적이 있으면 이미 신뢰한 앱이다. 그 뒤의 실패는 신뢰 안내가 아니라 연결하지 못했다고 알린다
+      if (answered) { down(''); return; }
+      // 신뢰하기 전에는 백엔드가 실행되지 않아 요청이 실패한다
+      if (cur !== 'trust') show('trust');
+      $('cp').textContent = manual ? '아직 신뢰하지 않았어요. ⋯ 메뉴를 확인해 주세요.' : '';
+      again(RETRY_MS);
+      return;
+    }
+    if (!j.connected) {
+      inboxData = null; photoCache = {};
+      if (cur !== 'connect') show('connect');
+      again(RETRY_MS);
+      return;
+    }
+    if (j.reachable === false) { down(typeof j.message === 'string' ? j.message : ''); return; }
+    if (j.status === 'paused') { show('paused'); return; }
+    if (j.status === 'joining') { show('join'); return; }
+    setBadge(Number(j.inbox_new) || 0);
+    if (!TABBED[cur] && cur !== 'person' && cur !== 'recv' && cur !== 'match') open(tab);
+  });
+}
+
+function open(name) {
+  tab = name;
+  if (name === 'inbox') return openInbox('');
+  if (name === 'me') return openMe();
+  return openHome();
+}
+
+// ---------------------------------------------------------------- 사진
+
+function setPhoto(img, key, refresh) {
+  if (!key) return;
+  if (photoCache[key]) { img.src = photoCache[key]; return; }
+  var at = seq;
+  photoChain = photoChain.then(function () {
+    if (at !== seq) return null;                 // 이미 다른 화면이다
+    if (photoCache[key]) { img.src = photoCache[key]; return null; }
+    return api('GET', 'api/photo/' + encodeURIComponent(key)).then(function (res) {
+      if (res.ok && typeof res.j.data === 'string' && IMG_TYPE.test(res.j.type)) {
+        photoCache[key] = 'data:' + res.j.type + ';base64,' + res.j.data;
+        img.src = photoCache[key];
+      } else if (errOf(res).code === 'photo_gone' && refresh && at === seq && !goneRetried) {
+        refresh();                               // 주소가 닫혔으면 목록을 다시 받는다
+        goneRetried = true;                      // 다시 받은 뒤에도 닫혀 있으면 더 받지 않는다
+      }
+    });
+  });
+}
+
+var watcher = typeof IntersectionObserver === 'function' ? new IntersectionObserver(function (entries) {
+  for (var i = 0; i < entries.length; i++) {
+    if (!entries[i].isIntersecting) continue;
+    var img = entries[i].target;
+    watcher.unobserve(img);
+    setPhoto(img, img._key, img._refresh);
+  }
+}, {rootMargin: '200px'}) : null;
+
+// 사진은 화면에 보일 때 한 장씩 받는다
+function photo(key, alt, refresh) {
+  var img = el('img');
+  img.alt = alt;
+  img._key = key; img._refresh = refresh;
+  if (!key) return img;
+  if (watcher && !photoCache[key]) watcher.observe(img); else setPhoto(img, key, refresh);
+  return img;
+}
+
+function zoom(src) {
+  if (!src) return;
+  var b = el('button', 'lb');
+  b.type = 'button';
+  b.setAttribute('aria-label', '닫기');
+  var img = el('img');
+  img.alt = '크게 본 사진';
+  img.src = src;
+  b.appendChild(img);
+  b.addEventListener('click', function () { b.remove(); });
+  document.body.appendChild(b);
+  b.focus();
+}
+
+// ---------------------------------------------------------------- 사람 그리기
+
+function line(p, short) {
+  var parts = [];
+  if (p.age) parts.push(p.age + '살');
+  if (p.height_cm) parts.push(p.height_cm + 'cm');
+  if (p.region) parts.push(short ? String(p.region).split(' ')[0] : p.region);
+  return parts.join(' · ');
+}
+
+function fact(dl, name, value) {
+  if (value === undefined || value === null || value === '') return;
+  dl.appendChild(el('dt', '', name));
+  dl.appendChild(el('dd', '', value));
+}
+
+function photoRow(keys, altOf, mine, refresh) {
+  var row = el('div', mine ? 'mph mine' : 'mph');
+  (keys || []).forEach(function (key, i) {
+    var b = el('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', (mine ? '내 사진 ' : '사진 ') + (i + 1) + ' 크게 보기');
+    var img = photo(key, altOf(i), refresh);
+    b.appendChild(img);
+    b.addEventListener('click', function () { zoom(img.getAttribute('src')); });
+    row.appendChild(b);
+  });
+  return row;
+}
+
+function drawPerson(box, p, refresh) {
+  var name = p.nickname || '';
+  box.appendChild(photoRow(p.photos, function (i) { return name + ' 님 사진 ' + (i + 1); }, false, refresh));
+  box.appendChild(el('h3', 'name', name));
+  var dl = el('dl', 'facts');
+  fact(dl, '나이', p.age ? p.age + '살' : null);
+  fact(dl, '지역', p.region);
+  fact(dl, '키', p.height_cm ? p.height_cm + 'cm' : null);
+  fact(dl, '종교', p.religion);
+  fact(dl, '취미', (p.hobbies || []).join(', '));
+  box.appendChild(dl);
+  if (p.intro) box.appendChild(el('p', 'note', p.intro));
+  if (p.answers && p.answers.length) {
+    var qa = el('dl', 'qa');
+    p.answers.forEach(function (a) {
+      qa.appendChild(el('dt', '', a.question));
+      qa.appendChild(el('dd', '', a.answer));
+    });
+    box.appendChild(qa);
+  }
+  var why = p.reasons || [];
+  if (why.length) {
+    box.appendChild(el('h3', '', '추천한 이유'));
+    if (why.length === 1) {
+      var one = el('p', '', why[0]);
+      one.style.color = 'var(--ink)';
+      box.appendChild(one);
+    } else {
+      var ol = el('ol');
+      why.forEach(function (x) { ol.appendChild(el('li', '', x)); });
+      box.appendChild(ol);
+    }
+  }
+}
+
+function message(box, text, bad) {
+  if (!text) return;
+  var p = el('p', bad ? 'note bad' : 'note', text);
+  p.setAttribute('role', 'status');
+  box.appendChild(p);
+}
+
+// ---------------------------------------------------------------- 추천
+
+function openHome() {
+  var at = show('home');
+  ['home-msg', 'home-daily', 'home-grid'].forEach(function (id) { clear($(id)); });
+  $('home-picked').hidden = true; $('home-empty').hidden = true; $('home-change').hidden = true;
+  return api('GET', 'api/people').then(function (res) {
+    if (at !== seq || failed(res)) return;
+    if (!res.ok) { message($('home-msg'), errOf(res).message, true); return; }
+    var j = res.j, d = j.daily, list = j.people || [];
+    if (d) {            // 오늘 추천할 사람이 없으면 자리를 두지 않는다
+      var box = $('home-daily');
+      box.appendChild(el('h2', '', '오늘의 추천'));
+      var b = el('button', 'today');
+      b.type = 'button';
+      b.appendChild(photo(d.photo, (d.nickname || '') + ' 님 대표 사진', openHome));
+      b.appendChild(el('b', '', d.nickname));
+      b.appendChild(el('span', '', line(d, false)));
+      var note = d.my_like === 'pending' ? '답을 기다리고 있어요.' : (d.reasons || [])[0];
+      if (note) b.appendChild(el('em', '', note));
+      b.addEventListener('click', function () { openPerson(d.recommendation_id); });
+      box.appendChild(b);
+    }
+    if (!list.length) { $('home-empty').hidden = false; return; }
+    if (j.picked > 0 && COUNT[j.picked]) {
+      $('home-picked').textContent = '피클이 먼저 권한 ' + COUNT[j.picked] + ' 분이 위에 있어요.';
+      $('home-picked').hidden = false;
+    }
+    list.forEach(function (p) {
+      var c = el('button', 'pc');
+      c.type = 'button';
+      if (p.number) c.appendChild(el('u', '', p.number));
+      c.appendChild(photo(p.photo, (p.nickname || '') + ' 님 대표 사진', openHome));
+      c.appendChild(el('b', '', p.nickname));
+      c.appendChild(el('span', '', line(p, true)));
+      var note = p.my_like === 'pending' ? '답을 기다리고 있어요.' : (p.reasons || [])[0];
+      if (note) c.appendChild(el('em', '', note));
+      c.addEventListener('click', function () { openPerson(p.recommendation_id); });
+      $('home-grid').appendChild(c);
+    });
+    $('home-change').hidden = false;
+  });
+}
+
+function status(text) {
+  var p = el('p', '', text);
+  p.setAttribute('role', 'status');
+  return p;
+}
+
+function openPerson(rid, note) {
+  var at = show('person');
+  var box = $('person-body');
+  clear(box);
+  return api('GET', 'api/people/' + encodeURIComponent(rid)).then(function (res) {
+    if (at !== seq || failed(res)) return;
+    if (!res.ok) { message(box, errOf(res).message, true); return; }
+    var p = res.j;
+    drawPerson(box, p, function () { openPerson(rid, note); });
+    personBar(p, note);
+  });
+}
+
+function personBar(p, note) {
+  if (p.my_like === 'pending') { setBar([status('호감을 보냈어요. 답을 기다리고 있어요.')]); return; }
+  if (p.my_like === 'matched') { setBar([status('연결됐어요. 알림함에서 연락처를 볼 수 있어요.')]); return; }
+  if (p.my_like === 'closed') { setBar([status('이미 끝난 호감이에요.')]); return; }
+  var nodes = [];
+  if (note && note.text) nodes.push(status(note.text));
+  if (note && note.like_id) {
+    var go = el('button', 'wbtn', '알림함에서 보기');
+    go.type = 'button';
+    go.addEventListener('click', function () { tab = 'inbox'; openInbox('', note.like_id); });
+    nodes.push(go);
+  } else {
+    var b = el('button', 'wbtn red', '호감 보내기');
+    b.type = 'button';
+    b.addEventListener('click', function () { askLike(p, b); });
+    nodes.push(b);
+  }
+  setBar(nodes);
+}
+
+function askLike(p, from) {
+  var n = p.nickname || '';
+  openSheet(n + ' 님에게 호감을 보낼까요?',
+    [n + ' 님이 내 사진 3장과 프로필을 봐요.', n + ' 님이 수락하면 두 분 연락처가 바로 서로에게 공개돼요.'],
+    '보내기', from,
+    function () {
+      return api('POST', 'api/likes', {recommendation_id: p.recommendation_id}).then(function (res) {
+        if (failed(res)) return;
+        if (res.ok) { openPerson(p.recommendation_id); return; }
+        var e = errOf(res);
+        // 상대가 먼저 보냈으면 내 호감은 보내지 않고 알림함의 그 사람으로 안내한다
+        personBar(p, {text: e.message, like_id: e.code === 'they_liked_you' ? e.like_id : null});
+      });
+    });
+}
+
+// ---------------------------------------------------------------- 알림함
+
+function card(key, name, small, refresh, onClick) {
+  var b = el('button', 'mcard');
+  b.type = 'button';
+  b.appendChild(photo(key, name + ' 님 대표 사진', refresh));
+  var s = el('span');
+  s.appendChild(el('b', '', name));
+  s.appendChild(el('small', '', small));
+  b.appendChild(s);
+  var go = el('span', 'go', '›');
+  go.setAttribute('aria-hidden', 'true');
+  b.appendChild(go);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function openInbox(notice, likeId) {
+  var at = show('inbox');
+  var box = $('inbox-body');
+  clear(box);
+  return api('GET', 'api/inbox').then(function (res) {
+    if (at !== seq || failed(res)) return;
+    if (!res.ok) { message(box, errOf(res).message, true); return; }
+    var j = inboxData = res.j;
+    var likes = j.likes || [], matches = j.matches || [];
+    if (likeId) {
+      for (var i = 0; i < likes.length; i++) if (likes[i].like_id === likeId) {
+        openRecv(likes[i]);
+        // 이 한 사람만 그렸다. 목록에 그리지 않은 소식은 알렸다고 표시하지 않는다
+        markShown({new_ids: likes[i].is_new ? [likes[i].id] : [], new_count: j.new_count}, at);
+        return;
+      }
+    }
+    var refresh = function () { openInbox(notice); };
+    if (notice) box.appendChild(el('p', '', notice));
+    if (likes.length) {
+      box.appendChild(el('h3', '', '받은 호감'));
+      likes.forEach(function (p) {
+        box.appendChild(card((p.photos || [])[0], p.nickname || '', line(p, false), refresh, function () { openRecv(p); }));
+      });
+    } else if (!notice) {
+      box.appendChild(el('p', '', '답을 기다리는 호감이 없어요.'));
+    }
+    if (matches.length) {
+      box.appendChild(el('h3', '', '연결된 사람'));
+      matches.forEach(function (m) {
+        box.appendChild(card((m.photos || [])[0], m.nickname || '', '연락처 보기', refresh, function () { openMatch(m); }));
+      });
+    }
+    markShown(j, at);
+  });
+}
+
+// 화면에 그린 뒤에 알렸다고 표시한다
+function markShown(j, at) {
+  var ids = (j.new_ids || []).slice();
+  var left = Number(j.new_count) || 0;
+  setBadge(left);
+  var step = function () {
+    if (!ids.length) return;
+    var id = ids.shift();
+    api('POST', 'api/inbox/' + encodeURIComponent(id) + '/shown').then(function (res) {
+      if (res.ok) { left = Math.max(0, left - 1); setBadge(left); }
+      step();
+    });
+  };
+  step();
+}
+
+function openRecv(p) {
+  show('recv');
+  var box = $('recv-body');
+  clear(box);
+  drawPerson(box, p, function () { openInbox('', p.like_id); });
+  recvBar(p, '');
+}
+
+function recvBar(p, text) {
+  var no = el('button', 'wbtn', '거절하기');
+  no.type = 'button';
+  var yes = el('button', 'wbtn red', '수락하기');
+  yes.type = 'button';
+  var n = p.nickname || '';
+  no.addEventListener('click', function () {
+    openSheet(n + ' 님의 호감을 거절할까요?', '연락처는 공개되지 않고 ' + n + ' 님은 다시 추천되지 않아요.', '거절하기', no,
+      function () { return answer(p, 'decline'); });
+  });
+  yes.addEventListener('click', function () {
+    openSheet(n + ' 님의 호감을 수락할까요?', ['수락하면 두 분 연락처가 바로 서로에게 공개돼요.', '공개한 연락처는 되돌릴 수 없어요.'], '수락하기', yes,
+      function () { return answer(p, 'accept'); });
+  });
+  setBar(text ? [status(text), no, yes] : [no, yes]);
+}
+
+function answer(p, what) {
+  var n = p.nickname || '';
+  return api('POST', 'api/likes/' + encodeURIComponent(p.like_id) + '/answer', {answer: what}).then(function (res) {
+    if (failed(res)) return;
+    if (res.ok && res.j.status === 'accepted' && res.j.match) { openMatch(res.j.match); return; }
+    if (res.ok && res.j.status === 'declined') {
+      openInbox('거절했어요. 연락처는 공개되지 않았고 ' + n + ' 님은 다시 추천되지 않아요.');
+      return;
+    }
+    if (res.ok) { openInbox(''); return; }
+    var e = errOf(res);
+    if (e.code === 'not_found' || e.code === 'like_closed') {
+      openInbox('목록에서 빠졌어요. ' + e.message);       // 답하기 전에 상대가 탈퇴했거나 이미 끝났다
+      return;
+    }
+    recvBar(p, e.message);
+  });
+}
+
+function openMatch(m) {
+  show('match');
+  var box = $('match-body');
+  clear(box);
+  box.appendChild(el('h2', '', (m.nickname || '') + ' 님과 연결됐어요'));
+  var note = el('div', 'note');
+  note.appendChild(el('div', 'pno', m.phone || ''));
+  note.appendChild(document.createTextNode('상대에게도 내 연락처가 공개됐어요.'));
+  box.appendChild(note);
+  drawPerson(box, m, function () { tab = 'inbox'; openInbox(''); });
+}
+
+// ---------------------------------------------------------------- 내 프로필
+
+function wantText(w) {
+  if (!w || typeof w !== 'object') return null;
+  var g = w.gender === 'male' ? '남자' : w.gender === 'female' ? '여자' : '성별 무관';
+  return g + (w.age_min && w.age_max ? ' ' + w.age_min + '~' + w.age_max + '살' : '');
+}
+
+function openMe() {
+  var at = show('me');
+  var box = $('me-body');
+  clear(box);
+  return api('GET', 'api/me').then(function (res) {
+    if (at !== seq || failed(res)) return;
+    if (!res.ok) { message(box, errOf(res).message, true); return; }
+    var p = res.j;
+    if (p.unpublished) message(box, '아직 올리지 않은 수정이 있어요', false);
+    box.appendChild(photoRow(p.photos, function (i) { return '내 사진 ' + (i + 1); }, true, openMe));
+    var h = el('h3', 'name', p.nickname || '');
+    h.style.fontSize = '21px';
+    box.appendChild(h);
+    var dl = el('dl', 'facts');
+    fact(dl, '나이', p.age ? p.age + '살' : null);
+    fact(dl, '지역', p.region);
+    fact(dl, '키', p.height_cm ? p.height_cm + 'cm' : null);
+    fact(dl, '찾는 사람', wantText(p.want));
+    fact(dl, '종교', p.religion);
+    fact(dl, '취미', (p.hobbies || []).join(', '));
+    box.appendChild(dl);
+    if (p.intro) box.appendChild(el('p', 'note', p.intro));
+  });
+}
+
+// ---------------------------------------------------------------- 확인 창. 브라우저의 확인 창은 피클에서 항상 취소로 끝나므로 쓰지 않는다
+
+function openSheet(title, text, okLabel, from, onOk) {
+  $('sheet-title').textContent = title;
+  var box = $('sheet-text');
+  clear(box);
+  if (Array.isArray(text)) {
+    var ul = el('ul');
+    text.forEach(function (t) { ul.appendChild(el('li', '', t)); });
+    box.appendChild(ul);
+  } else {
+    box.appendChild(el('p', '', text));
+  }
+  $('sheet-ok').textContent = okLabel;
+  $('sheet-ok').disabled = false;
+  $('sheet-cancel').disabled = false;
+  sheetOk = onOk;
+  sheetFrom = from || null;
+  $('sheet').hidden = false;
+  $('sheet-box').focus();
+}
+
+function closeSheet() {
+  if ($('sheet').hidden) return;
+  $('sheet').hidden = true;
+  sheetOk = null;
+  if (sheetFrom && sheetFrom.isConnected) sheetFrom.focus();
+  sheetFrom = null;
+}
+
+$('sheet-ok').addEventListener('click', function () {
+  var run = sheetOk;
+  if (!run) return;
+  sheetOk = null;                          // 두 번 눌러도 한 번만 보낸다
+  $('sheet-ok').disabled = true;
+  $('sheet-cancel').disabled = true;
+  Promise.resolve(run()).then(closeSheet, closeSheet);
+});
+$('sheet-cancel').addEventListener('click', closeSheet);       // 취소하면 아무것도 보내지 않는다
+$('sheet').addEventListener('click', function (e) { if (e.target === $('sheet') && sheetOk) closeSheet(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  var lb = document.querySelector('.lb');
+  if (lb) lb.remove(); else if (sheetOk) closeSheet();
+});
+
+// ---------------------------------------------------------------- 단추
+
+$('trust-btn').addEventListener('click', function () { check(true); });
+$('retry-btn').addEventListener('click', function () { show('load'); check(false); });
+$('tabs').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('button[data-tab]') : null;
+  if (b) open(b.getAttribute('data-tab'));
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('button[data-back]') : null;
+  if (b) open(b.getAttribute('data-back'));
+});
+// 채팅에서 가입이나 연결을 마치고 돌아왔을 때 다시 본다
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && (cur === 'join' || cur === 'connect' || cur === 'trust' || cur === 'paused')) check(false);
+});
+
+check(false);
+})();
+</script>
+</body>
+</html>
