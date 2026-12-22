@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from flask import Flask, Response, request, send_from_directory
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 CLIENT_ID = "eso-pickle-app"
 APP_CODE_GRANT = "urn:eso:oauth:grant-type:app-code"
 

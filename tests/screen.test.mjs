@@ -461,7 +461,7 @@ test('내 프로필: 올리지 않은 수정 안내, 채팅으로 가는 단추,
   assert.match(a.text('#s-me'), /고치는 일은 피클이 채팅에서 도와드려요\./);
   assert.deepEqual(a.$$('#s-me a').map(x => x.textContent + '|' + x.getAttribute('href')),
     ['프로필 고치기|prompt:에소 내 프로필 고칠래', '사진 바꾸기|prompt:에소 사진 바꿀래', '신고, 차단, 탈퇴|prompt:에소 신고, 차단, 탈퇴할래']);
-  assert.match(a.text('#s-me .ver'), /버전 1\.0\.0/);
+  assert.match(a.text('#s-me .ver'), /버전 1\.1\.0/);
   a.routes['GET api/me'][1].unpublished = false;
   a.click(a.$('[data-tab=me]'));
   await until(() => a.$('#me-body h3'));

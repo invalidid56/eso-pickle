@@ -29,7 +29,7 @@ https://github.com/invalidid56/eso-pickle
 
 ## 피클이 설치할 때
 
-아래 내용은 설치를 맡은 피클이 읽습니다. 에소 저장소의 `v1.0.0` 태그를 받은 뒤 그대로 실행합니다. 파일을 고치지 않습니다.
+아래 내용은 설치를 맡은 피클이 읽습니다. 에소 저장소의 `v1.1.0` 태그를 받은 뒤 그대로 실행합니다. 파일을 고치지 않습니다.
 
 ```
 mini-app create eso-pickle/mini-app/index.html --icon <그림 문자 하나> --received
