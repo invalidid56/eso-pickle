@@ -462,3 +462,100 @@ test('화면은 X-User-Role 을 스스로 붙이지 않는다', async () => {
   for (const c of a.calls) assert.deepEqual(Object.keys(c.headers).filter(h => /role/i.test(h)), []);
   a.close();
 });
+
+// ---------------------------------------------------------------- 스켈레톤과 디자인
+
+test('파일은 150KB 아래이고 캐릭터 그림은 파일 안에 들어 있다', async () => {
+  assert.ok(Buffer.byteLength(HTML) < 150000);
+  const a = open(base({ 'GET api/state': [200, { owner: true, connected: false }] }));
+  await until(() => a.visible()[0] === 's-connect');
+  for (const img of a.$$('img[data-art]')) assert.match(img.getAttribute('src'), /^data:image\/webp;base64,/);
+  assert.equal(a.d.body.className, 'pink');                    // 안내 화면은 핑크 바탕
+  assert.equal(a.$('#brand').hidden, false);
+  a.close();
+});
+
+test('받아 오는 동안에는 스켈레톤을 보이고 답이 오면 지운다', async () => {
+  const a = open(base({ 'GET api/me': [200, { nickname: '가을산책', photos: [] }] }));
+  const first = a.$('#s-load .skel');                          // 처음 화면
+  assert.equal(first.getAttribute('role'), 'status');
+  assert.equal(first.querySelector('.sr').textContent, '불러오는 중이에요.');
+  assert.ok(first.querySelectorAll('.sk').length >= 4);
+  await until(() => a.visible()[0] === 's-home');
+  assert.equal(a.d.body.className, '');
+  await until(() => a.$$('#home-grid .pc').length === 4);
+  a.click(a.$('[data-tab=home]'));                             // 다시 열면 답이 오기 전까지 스켈레톤이다
+  assert.ok(a.$('#home-daily .skel') && a.$('#home-grid .skel .sk'));
+  assert.equal(a.$$('#home-grid .pc').length, 0);
+  await until(() => a.$$('#home-grid .pc').length === 4);
+  assert.equal(a.$$('#s-home .skel').length, 0);
+
+  a.click(a.$$('#home-grid .pc')[0]);
+  assert.equal(a.text('#person-body .skel .sr'), '불러오는 중이에요.');
+  assert.equal(a.$('#brand').hidden, true);
+  await until(() => a.$('#person-body h3'));
+  assert.equal(a.$('#person-body .skel'), null);
+
+  a.click(a.$('#s-person .back'));
+  a.click(a.$('[data-tab=inbox]'));
+  assert.ok(a.$('#inbox-body .skel .row'));
+  await until(() => a.$('#inbox-body .mcard'));
+  assert.equal(a.$('#inbox-body .skel'), null);
+
+  a.click(a.$('[data-tab=me]'));
+  assert.ok(a.$('#me-body .skel .three'));
+  await until(() => a.$('#me-body h3'));
+  assert.equal(a.$('#me-body .skel'), null);
+  a.close();
+});
+
+test('요청이 실패해도 스켈레톤이 남지 않는다', async () => {
+  const a = open(base({ 'GET api/inbox': [500, { error: { code: 'server_error', message: '에소에 문제가 생겼어요.' } }] }));
+  await until(() => a.visible()[0] === 's-home');
+  a.click(a.$('[data-tab=inbox]'));
+  await until(() => a.$('#inbox-body .note.bad'));
+  assert.equal(a.$('#inbox-body .skel'), null);
+  assert.equal(a.text('#inbox-body .note.bad'), '에소에 문제가 생겼어요.');
+  a.close();
+});
+
+test('빈 상태와 연결됨 화면에 캐릭터가 있다', async () => {
+  const a = open(base({ 'GET api/people': [200, { daily: null, people: [], picked: 0 }],
+    'GET api/inbox': [200, { new_count: 0, new_ids: [], likes: [], matches: [MATCH] }] }));
+  await until(() => a.$('#home-empty').hidden === false);
+  assert.equal(a.$('#home-empty img').getAttribute('data-art'), 'robot');
+  a.click(a.$('[data-tab=inbox]'));
+  await until(() => a.$('#inbox-body .mcard'));
+  assert.equal(a.$('#inbox-body .empty img').getAttribute('data-art'), 'chick');
+  a.click(a.$('.mcard'));
+  assert.equal(a.$('#match-body .cele img').getAttribute('data-art'), 'wink');
+  a.close();
+});
+
+test('움직임: 줄인 움직임 규칙이 있고, 등장하는 움직임은 시작 모양만 적는다', () => {
+  assert.match(HTML, /@media\(prefers-reduced-motion:reduce\)\{\*,\*:before,\*:after\{animation:none!important;transition:none!important\}\}/);
+  for (const name of ['enter', 'rise', 'pop', 'up', 'fade', 'zoom', 'barup']) {
+    const m = HTML.match(new RegExp('@keyframes ' + name + '\\{from\\{[^}]*\\}\\}'));
+    assert.ok(m, name);                       // from 만 있으면 움직임을 꺼도 끝 모양(보이는 상태)으로 남는다
+  }
+  assert.doesNotMatch(HTML, /animation:[^;}]*\b(both|forwards)\b/);   // 끝난 뒤에 누르는 움직임을 막지 않는다
+});
+
+test('움직임: 화면이 바뀔 때만 등장하고 같은 화면을 다시 그릴 때는 되풀이하지 않는다', async () => {
+  const a = open(base({ 'GET api/inbox': [200, { new_count: 0, new_ids: [], likes: [], matches: [MATCH] }] }));
+  const root = a.d.documentElement;
+  await until(() => a.$('#home-grid .pc'));
+  assert.equal(root.classList.contains('still'), false);
+  assert.ok(a.$('#home-grid').classList.contains('rise'));
+  a.click(a.$('[data-tab=home]'));                               // 같은 탭을 다시 누름
+  assert.equal(root.classList.contains('still'), true);
+  await until(() => a.$('#home-grid .pc'));
+  a.click(a.$('[data-tab=inbox]'));
+  assert.equal(root.classList.contains('still'), false);
+  await until(() => a.$('#inbox-body .mcard'));
+  a.click(a.$('.mcard'));
+  assert.equal(root.classList.contains('still'), false);
+  assert.equal(a.d.querySelectorAll('#match-body .cele .fh').length, 5);
+  assert.equal(a.$('#match-body .cele .fh').getAttribute('aria-hidden'), 'true');
+  a.close();
+});
