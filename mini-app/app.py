@@ -11,6 +11,8 @@ import os
 import re
 import secrets
 import sqlite3
+import http.client
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -148,13 +150,57 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_NoRedirect)
 
 
-def _http(method: str, url: str, headers: dict, data, limit: int, timeout: float):
+_kept = threading.local()  # 스레드마다 열어 둔 연결. _pool 의 스레드가 계속 살아 있어 다음 요청이 다시 쓴다
+
+
+def _http_new(method: str, url: str, headers: dict, data, limit: int, timeout: float):
+    """연결을 새로 맺어 한 번 부른다."""
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
         with _opener.open(req, timeout=timeout) as r:
             return r.status, r.headers.get("Content-Type", ""), r.read(limit + 1)
     except urllib.error.HTTPError as e:
         return e.code, e.headers.get("Content-Type", ""), e.read(limit + 1)
+
+
+def _http(method: str, url: str, headers: dict, data, limit: int, timeout: float):
+    """에소를 한 번 부른다. GET 은 열어 둔 연결을 다시 써서 TLS 연결을 매번 새로 맺지 않는다.
+
+    쓰기 요청은 끊긴 연결에서 다시 보내면 두 번 처리될 수 있어 늘 새 연결로 보낸다.
+    프록시를 거쳐야 하는 환경에서는 http.client 가 프록시를 모르므로 예전 방식대로 부른다.
+    """
+    u = urllib.parse.urlsplit(url)
+    if method != "GET" or u.scheme not in ("http", "https") or not u.hostname \
+            or (urllib.request.getproxies().get(u.scheme) and not urllib.request.proxy_bypass(u.hostname)):
+        return _http_new(method, url, headers, data, limit, timeout)
+    conns = _kept.__dict__.setdefault("conns", {})
+    key = (u.scheme, u.netloc)
+    target = (u.path or "/") + ("?" + u.query if u.query else "")
+    for attempt in (0, 1):
+        con = conns.get(key)
+        reused = con is not None and con.sock is not None
+        if con is None:
+            cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
+            con = conns[key] = cls(u.netloc, timeout=timeout)
+        con.timeout = timeout
+        if con.sock is not None:
+            con.sock.settimeout(timeout)
+        try:
+            con.request("GET", target, headers=headers)
+            r = con.getresponse()
+            body = r.read(limit + 1)
+            out = r.status, r.getheader("Content-Type", "") or "", body
+            if not r.isclosed():  # 다 읽지 않은 응답이 남은 연결은 다시 쓸 수 없다
+                con.close()
+            return out
+        except TimeoutError:
+            con.close()
+            raise
+        except (http.client.HTTPException, OSError):
+            con.close()
+            # 열어 둔 연결을 서버가 먼저 닫았을 수 있다. 그때만 새 연결로 한 번 더 부른다
+            if not reused or attempt:
+                raise
 
 
 def fetch(method: str, url: str, headers=None, data=None, limit: int = MAX_JSON_FROM_ESO, until=None):
@@ -445,7 +491,11 @@ def state():
         return reply({"owner": True, "connected": False})
     try:
         # 화면은 이 요청을 2.5초에 끊고 답이 없으면 신뢰 전으로 본다. 에소가 느려도 그 전에 reachable: false 로 답한다
-        res = eso([("GET", "/me", None)], time.monotonic() + STATE_BUDGET)[0]
+        # 추천 목록을 함께 받아 둔다. 화면이 상태를 본 뒤 목록을 따로 부르는 왕복 한 번을 줄인다
+        res, daily_res, latest_res = eso(
+            [("GET", "/me", None), ("GET", "/daily", None), ("GET", "/searches/latest", None)],
+            time.monotonic() + STATE_BUDGET,
+        )
     except NotConnected:
         return reply({"owner": True, "connected": False})
     except Unreachable:
@@ -457,11 +507,15 @@ def state():
             out["message"] = e["message"]
         return reply(out)
     me = res[1]
-    return reply({
+    out = {
         "owner": True, "connected": True, "reachable": True,
         "status": me.get("status"), "next_step": me.get("next_step"),
         "inbox_new": me.get("inbox_new", 0),
-    })
+    }
+    # 가입을 마친 회원이고 목록을 제대로 받았을 때만 싣는다. 아니면 화면이 api/people 을 따로 부른다
+    if me.get("status") not in ("joining", "paused") and _people_bad(daily_res, latest_res) is None:
+        out["people"] = _people(daily_res, latest_res)
+    return reply(out)
 
 
 @app.post("/api/connect")
@@ -527,9 +581,21 @@ def reasons():
 @app.get("/api/people")
 def people():
     daily_res, latest_res = eso([("GET", "/daily", None), ("GET", "/searches/latest", None)])
+    bad = _people_bad(daily_res, latest_res)
+    if bad is not None:
+        return passthrough(bad)
+    return reply(_people(daily_res, latest_res))
+
+
+def _people_bad(daily_res, latest_res):
+    """추천 목록을 만들 수 없게 하는 응답. 없으면 None. 404 는 아직 없다는 뜻이라 괜찮다."""
     for res in (daily_res, latest_res):
         if not ok(res) and res[0] != 404:
-            return passthrough(res)
+            return res
+    return None
+
+
+def _people(daily_res, latest_res) -> dict:
     saved = _load_reasons()
     why = dict(saved)
     order = {rid: i for i, (rid, _) in enumerate(saved)}
@@ -553,7 +619,7 @@ def people():
         cards.append(c)
     picked = sum(1 for c in cards if c.get("recommendation_id") in order)
     cards.sort(key=lambda c: (order.get(c.get("recommendation_id"), len(order)), c.get("number") or 0))
-    return reply(_fit({"daily": daily, "people": cards, "picked": picked}, ["people"]))
+    return _fit({"daily": daily, "people": cards, "picked": picked}, ["people"])
 
 
 @app.get("/api/people/<rid>")

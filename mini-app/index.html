@@ -344,7 +344,9 @@ var answered = false;      // 백엔드가 한 번이라도 답했다(이미 신
 var seq = 0;               // 화면을 옮길 때마다 올린다. 늦게 온 답이 다른 화면을 덮지 않게 한다
 var inboxData = null;      // 알림함 답. 메모리에만 둔다
 var photoCache = {};       // key -> data: 주소. 메모리에만 둔다
-var photoChain = Promise.resolve();
+var PHOTO_LANES = 3;       // 사진은 세 장까지 동시에 받는다
+var photoLanes = [], photoTurn = 0;
+var early = null;          // 상태 확인(api/state)의 답에 함께 실려 온 추천 목록
 var goneRetried = false;   // 닫힌 사진 주소 때문에 목록을 다시 받는 일은 화면마다 한 번만
 var sheetOk = null;
 var sheetFrom = null;
@@ -459,6 +461,7 @@ function show(name) {
   // 같은 화면을 다시 그릴 때(사진 주소가 닫혀 다시 받을 때, 같은 탭을 다시 누를 때)는 등장하는 움직임을 되풀이하지 않는다
   document.documentElement.classList.toggle('still', cur === name);
   cur = name;
+  if (name !== 'home' && name !== 'load') early = null;   // 추천 화면으로 가지 않으면 미리 받은 목록을 쓰지 않는다
   seq += 1;
   goneRetried = false;
   for (var i = 0; i < SCREENS.length; i++) $('s-' + SCREENS[i]).hidden = SCREENS[i] !== name;
@@ -526,7 +529,9 @@ function check(manual) {
     if (j.status === 'paused') { show('paused'); return; }
     if (j.status === 'joining') { show('join'); return; }
     setBadge(Number(j.inbox_new) || 0);
+    early = j.people && typeof j.people === 'object' ? j.people : null;
     if (!TABBED[cur] && cur !== 'person' && cur !== 'recv' && cur !== 'match') open(tab);
+    else early = null;
   });
 }
 
@@ -543,7 +548,8 @@ function setPhoto(img, key, refresh) {
   if (!key) return;
   if (photoCache[key]) { img.src = photoCache[key]; return; }
   var at = seq;
-  photoChain = photoChain.then(function () {
+  var lane = photoTurn++ % PHOTO_LANES;
+  photoLanes[lane] = (photoLanes[lane] || Promise.resolve()).then(function () {
     if (at !== seq) return null;                 // 이미 다른 화면이다
     if (photoCache[key]) { img.src = photoCache[key]; return null; }
     return api('GET', 'api/photo/' + encodeURIComponent(key)).then(function (res) {
@@ -675,7 +681,10 @@ function openHome() {
   $('home-picked').hidden = true; $('home-empty').hidden = true; $('home-change').hidden = true;
   $('home-daily').appendChild(skel('daily'));
   $('home-grid').appendChild(skel('grid'));
-  return api('GET', 'api/people').then(function (res) {
+  // 상태 확인과 함께 받은 목록이 있으면 다시 부르지 않고 그것을 쓴다
+  var first = early; early = null;
+  var req = first ? Promise.resolve({status: 200, ok: true, j: first}) : api('GET', 'api/people');
+  return req.then(function (res) {
     if (at !== seq) return;
     clear($('home-daily')); clear($('home-grid'));
     if (failed(res)) return;

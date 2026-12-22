@@ -87,7 +87,8 @@ def test_connect_exchanges_code_and_hides_token(client, fake):
     assert tok[0].startswith("at") and tok[1].startswith("rt")
     s = client.get("/api/state", headers=OWNER)
     assert s.get_json() == {"owner": True, "connected": True, "reachable": True, "status": "active",
-                            "next_step": "none", "inbox_new": 2}
+                            "next_step": "none", "inbox_new": 2,
+                            "people": {"daily": None, "people": [], "picked": 0}}
     for resp in (r, s):
         assert "SECRET" not in resp.get_data(as_text=True)
 
@@ -243,6 +244,34 @@ def test_people_calls_both_at_once(connected, fake, monkeypatch):
     r = connected.get("/api/people", headers=OWNER)
     assert r.status_code == 200
     assert time.monotonic() - t0 < 0.75  # 차례로 부르면 0.8초가 넘는다
+
+
+def test_state_carries_people_so_the_first_screen_needs_one_round_trip(connected, fake, monkeypatch):
+    setup_people(fake)
+    monkeypatch.setattr(backend, "TIMEOUT", 0.6)
+    for path in ("/v1/me", "/v1/daily", "/v1/searches/latest"):
+        fake.delay[path] = 0.3
+    t0 = time.monotonic()
+    j = connected.get("/api/state", headers=OWNER).get_json()
+    assert time.monotonic() - t0 < 0.6  # 차례로 부르면 0.9초가 넘는다
+    assert j["reachable"] is True
+    alone = connected.get("/api/people", headers=OWNER).get_json()
+    ids = lambda d: [d["daily"]["recommendation_id"]] + [c["recommendation_id"] for c in d["people"]]
+    assert ids(j["people"]) == ids(alone) and len(ids(alone)) == 11  # 사진 key 는 부를 때마다 새로 만든다
+
+
+def test_state_leaves_people_out_when_the_list_fails(connected, fake):
+    fake.routes[("GET", "/v1/daily")] = (500, {"error": {"code": "server_error", "message": "x"}})
+    j = connected.get("/api/state", headers=OWNER).get_json()
+    assert j["reachable"] is True and "people" not in j  # 화면이 api/people 을 따로 불러 오류를 보여 준다
+
+
+def test_get_survives_a_connection_the_server_closed(connected, fake, monkeypatch):
+    # 가짜 서버(HTTP/1.0)는 응답마다 연결을 닫는다. 열어 둔 연결이 끊겨 있어도 요청은 실패하지 않는다
+    monkeypatch.setattr(backend, "_kept", backend.threading.local())
+    setup_people(fake)
+    for _ in range(3):
+        assert connected.get("/api/people", headers=OWNER).status_code == 200
 
 
 def test_people_merges_order_and_reasons(connected, fake):

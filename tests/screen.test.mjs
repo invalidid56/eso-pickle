@@ -214,6 +214,19 @@ test('추천 카드: 오늘의 추천, 순서, 번호, 이유, 상대 글은 글
   a.close();
 });
 
+test('처음 열 때: 상태 확인에 실려 온 추천 목록을 쓰고 목록을 따로 부르지 않는다', async () => {
+  const a = open(base({ 'GET api/state': [200, { ...ACTIVE[1], people: PEOPLE[1] }], 'GET api/people': [500, {}] }));
+  await until(() => a.$$('#home-grid .pc').length === 4);
+  assert.equal(a.count('GET api/people'), 0);
+  // 다른 탭에 다녀오면 새로 받는다(실려 온 목록은 한 번만 쓴다)
+  a.routes['GET api/people'] = PEOPLE;
+  a.click(a.$('#tabs [data-tab="inbox"]'));
+  await until(() => a.visible()[0] === 's-inbox');
+  a.click(a.$('#tabs [data-tab="home"]'));
+  await until(() => a.count('GET api/people') === 1);
+  a.close();
+});
+
 test('추천: 검색 전이면 안내와 채팅으로 가는 단추, 오늘의 추천이 없으면 자리도 없다', async () => {
   const a = open(base({ 'GET api/people': [200, { daily: null, people: [], picked: 0 }] }));
   await until(() => a.$('#home-empty').hidden === false);
