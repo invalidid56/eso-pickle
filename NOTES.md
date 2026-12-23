@@ -24,12 +24,12 @@ uv run python tests/devserver.py        # 가짜 에소 API 와 함께 띄워 �
 | 이름 | 기본값 | 뜻 |
 |---|---|---|
 | `ESO_API_ORIGIN` | `https://api-production-92bc83a7.up.railway.app` | 에소 API 주소. `/v1/*` 와 사진 `/p/*` |
-| `ESO_WEB_ORIGIN` | `https://aeso-eta.vercel.app` | `/oauth/token` 을 받는 주소 |
+| `ESO_WEB_ORIGIN` | `https://www.aeso.love` | `/oauth/token` 을 받는 주소 |
 | `DATA_DIR` | `mini-app/data` | SQLite 파일을 두는 폴더 |
 | `ESO_APP_ACCEPT` | `on` | `off` 이면 미니앱의 수락을 `human_required` 로 거절한다 |
 | `ESO_DEV_ROLE` | 없음 | 개발용. `X-User-Role` 헤더가 없을 때 이 값으로 본다. 피클에서는 설정하지 않는다 |
 
-피클이 설치한 앱에 환경 변수를 넣을 방법이 있는지 모른다. 없다면 실제 주소가 정해졌을 때 `app.py` 의 기본값과 `index.html` 의 `aeso-eta.vercel.app/start` 문장을 고쳐서 태그를 만든다.
+피클이 설치한 앱에 환경 변수를 넣을 방법이 있는지 모른다. 없다면 실제 주소가 정해졌을 때 `app.py` 의 기본값과 `index.html` 의 `www.aeso.love/start` 문장을 고쳐서 태그를 만든다.
 
 ## 확인하지 못한 가정
 

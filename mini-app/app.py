@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from flask import Flask, Response, request, send_from_directory
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 CLIENT_ID = "eso-pickle-app"
 APP_CODE_GRANT = "urn:eso:oauth:grant-type:app-code"
 
@@ -64,7 +64,7 @@ def api_origin() -> str:
 
 def web_origin() -> str:
     """/oauth/* 는 웹 주소가 받는다."""
-    return os.environ.get("ESO_WEB_ORIGIN", "https://aeso-eta.vercel.app").rstrip("/")
+    return os.environ.get("ESO_WEB_ORIGIN", "https://www.aeso.love").rstrip("/")
 
 
 def data_dir() -> str:
@@ -637,12 +637,25 @@ def person(rid: str):
     return reply(out)
 
 
+def _contact(m: dict) -> str | None:
+    """연결된 상대가 고른 연락처를 화면에 보일 글로 바꾼다. 휴대폰 번호는 그대로, 아이디는 종류를 앞에 붙인다."""
+    c = m.get("contact") if isinstance(m.get("contact"), dict) else {}
+    value = c.get("value")
+    if not isinstance(value, str) or not value:
+        return m.get("phone")  # 예전 서버는 phone 만 준다
+    if c.get("kind") == "kakao":
+        return "카카오톡 아이디 " + value
+    if c.get("kind") == "instagram":
+        return "인스타그램 @" + value
+    return value
+
+
 def _match(m: dict) -> dict:
     person_ = m.get("person") if isinstance(m.get("person"), dict) else {}
     out = _summary(person_)
     out.update(_written(person_))
     out["nickname"] = m.get("nickname") or out.get("nickname")
-    out["phone"] = m.get("phone")
+    out["phone"] = _contact(m)  # 화면은 이 글을 그대로 보여 준다
     out["matched_at"] = m.get("matched_at")
     out["photos"] = remember_photos((m.get("photos") or [])[:3])
     return out
@@ -661,7 +674,7 @@ def inbox():
         if it.get("kind") == "matched":
             m = it.get("match") if isinstance(it.get("match"), dict) else {}
             if it.get("is_new"):  # 아직 알리지 않은 연결 소식. 아래 연결된 사람 목록의 같은 사람에게 붙인다
-                new_match.setdefault((m.get("phone"), m.get("matched_at")), it["id"])
+                new_match.setdefault((_contact(m), m.get("matched_at")), it["id"])
             continue
         if it.get("kind") != "like_received" or len(likes) >= 20:
             continue
@@ -676,7 +689,7 @@ def inbox():
         if not isinstance(m, dict):
             continue
         row = _match(m)
-        inbox_id = new_match.pop((m.get("phone"), m.get("matched_at")), None)
+        inbox_id = new_match.pop((_contact(m), m.get("matched_at")), None)
         if inbox_id:
             row["inbox_id"] = inbox_id
         matches.append(row)

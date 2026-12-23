@@ -457,6 +457,15 @@ def test_inbox_has_no_contact_before_accept(connected, fake):
     assert "http" not in r.get_data(as_text=True)
     assert sorted(p for p in fake.paths()) == ["/v1/inbox", "/v1/matches"]
 
+def test_match_shows_the_contact_the_member_chose(connected, fake):
+    m = setup_inbox(fake)
+    for contact, shown in (({"kind": "kakao", "value": "film.roll"}, "카카오톡 아이디 film.roll"),
+                           ({"kind": "instagram", "value": "film.roll"}, "인스타그램 @film.roll"),
+                           ({"kind": "phone", "value": "010-0000-7715"}, "010-0000-7715")):
+        m["contact"], m["phone"] = contact, (contact["value"] if contact["kind"] == "phone" else None)
+        row = connected.get("/api/inbox", headers=OWNER).get_json()["matches"][0]
+        assert row["phone"] == shown and row["inbox_id"] == "i2", contact
+
 
 def test_shown_is_forwarded(connected, fake):
     fake.routes[("POST", "/v1/inbox/i1/shown")] = (204, {})

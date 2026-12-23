@@ -15,7 +15,7 @@ https://github.com/invalidid56/eso-pickle
 
 ## 이 앱이 하는 일
 
-- 에소 서버(`api-production-92bc83a7.up.railway.app`, `aeso-eta.vercel.app`)와만 통신합니다.
+- 에소 서버(`api-production-92bc83a7.up.railway.app`, `www.aeso.love`)와만 통신합니다.
 - 추천받은 사람의 사진과 프로필, 받은 호감, 연결된 사람의 연락처를 보여 줍니다.
 - 내가 화면에서 확인을 눌렀을 때만 호감을 보내거나 답합니다.
 - 에소 접속 토큰, 피클이 적은 추천 순서와 이유, 10분 동안 열리는 사진 주소를 앱의 데이터 폴더에 저장합니다.
@@ -29,13 +29,13 @@ https://github.com/invalidid56/eso-pickle
 
 ## 피클이 설치할 때
 
-아래 내용은 설치를 맡은 피클이 읽습니다. 에소 저장소의 `v1.1.0` 태그를 받은 뒤 그대로 실행합니다. 파일을 고치지 않습니다.
+아래 내용은 설치를 맡은 피클이 읽습니다. 에소 저장소의 `v1.2.0` 태그를 받은 뒤 그대로 실행합니다. 파일을 고치지 않습니다.
 
 ```
 mini-app create eso-pickle/mini-app/index.html --icon <그림 문자 하나> --received
 ```
 
-결과에서 앱 번호와 여는 카드를 받습니다. 카드를 채팅에 보여 주고 연결과 사용법은 https://aeso-eta.vercel.app/start/pickle 의 “미니앱 연결하기”를 따릅니다.
+결과에서 앱 번호와 여는 카드를 받습니다. 카드를 채팅에 보여 주고 연결과 사용법은 https://www.aeso.love/start/pickle 의 “미니앱 연결하기”를 따릅니다.
 
 이미 설치돼 있으면 새로 만들지 말고 같은 앱을 새 버전의 파일로 덮어씁니다. 덮어쓰면 사용자가 한 번 더 신뢰해야 합니다.
 

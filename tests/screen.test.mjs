@@ -104,7 +104,7 @@ test('화면은 자기 백엔드의 api/ 경로만 부른다', () => {
 test('채팅으로 보내는 문장은 HTML 에 고정돼 있고 문서의 문장과 같다', () => {
   const said = [...HTML.matchAll(/href="prompt:([^"]*)"/g)].map(m => m[1]);
   const allowed = ['에소에 가입하고 이 미니앱에 연결해 줘', '에소 가입 이어서 해 줘', '에소에서 조건 바꿔서 찾아줘', '에소 내 프로필 고칠래', '에소 사진 바꿀래',
-    '에소 신고, 차단, 탈퇴할래', '에소에서 연결된 분에게 보낼 첫 인사 써줘', '에소 들어가서 이거 시작해줘 aeso-eta.vercel.app/start'];
+    '에소 신고, 차단, 탈퇴할래', '에소에서 연결된 분에게 보낼 첫 인사 써줘', '에소 들어가서 이거 시작해줘 www.aeso.love/start'];
   assert.deepEqual([...new Set(said)].sort(), [...allowed].sort());
   const script = HTML.match(/<script>([\s\S]*)<\/script>/)[1];
   assert.equal(script.includes('prompt:'), false);   // 스크립트가 문장 링크를 만들지 않는다
@@ -461,7 +461,7 @@ test('내 프로필: 올리지 않은 수정 안내, 채팅으로 가는 단추,
   assert.match(a.text('#s-me'), /고치는 일은 피클이 채팅에서 도와드려요\./);
   assert.deepEqual(a.$$('#s-me a').map(x => x.textContent + '|' + x.getAttribute('href')),
     ['프로필 고치기|prompt:에소 내 프로필 고칠래', '사진 바꾸기|prompt:에소 사진 바꿀래', '신고, 차단, 탈퇴|prompt:에소 신고, 차단, 탈퇴할래']);
-  assert.match(a.text('#s-me .ver'), /버전 1\.1\.0/);
+  assert.match(a.text('#s-me .ver'), /버전 1\.2\.0/);
   a.routes['GET api/me'][1].unpublished = false;
   a.click(a.$('[data-tab=me]'));
   await until(() => a.$('#me-body h3'));
